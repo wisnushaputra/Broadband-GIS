@@ -19,6 +19,7 @@ interface PONStats {
   offline: number;
   los: number;
   dying_gasp: number;
+  olt_disconnected: number;
 }
 
 interface PONStatsResponse {
@@ -35,6 +36,7 @@ interface OLTGroup {
   offline: number;
   los: number;
   dying_gasp: number;
+  olt_disconnected: number;
 }
 
 const fetchPONStats = async (): Promise<PONStatsResponse> => {
@@ -78,6 +80,7 @@ const PONMonitoringPage = () => {
           offline: 0,
           los: 0,
           dying_gasp: 0,
+          olt_disconnected: 0,
         });
       }
       const group = groupMap.get(pon.olt_id)!;
@@ -87,6 +90,7 @@ const PONMonitoringPage = () => {
       group.offline += pon.offline;
       group.los += pon.los;
       group.dying_gasp += pon.dying_gasp;
+      group.olt_disconnected += (pon.olt_disconnected || 0);
     });
 
     return Array.from(groupMap.values()).sort((a, b) => a.olt_name.localeCompare(b.olt_name));
@@ -272,39 +276,61 @@ const PONMonitoringPage = () => {
                           <span className="text-muted-foreground">ONU:</span>
                           <span className="font-semibold">{group.total_onu}</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                          <span className="font-medium text-green-500">{group.online}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-orange-500"></span>
-                          <span className="font-medium text-orange-500">{group.offline}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-destructive"></span>
-                          <span className="font-medium text-destructive">{group.los + group.dying_gasp}</span>
-                        </div>
-                        {/* Health bar */}
-                        <div className="hidden md:flex items-center gap-2 min-w-[120px]">
-                          <div className="w-20 h-2 rounded-full bg-muted overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all ${
-                                healthPercent >= 90 ? 'bg-green-500' :
-                                healthPercent >= 70 ? 'bg-yellow-500' :
-                                healthPercent >= 50 ? 'bg-orange-500' : 'bg-destructive'
-                              }`}
-                              style={{ width: `${healthPercent}%` }}
-                            />
+                        {group.total_onu > 0 && group.olt_disconnected >= group.total_onu ? (
+                          <div className="flex items-center gap-2 px-3 py-1 bg-destructive/10 border border-destructive/20 rounded-full">
+                            <WifiOff className="w-4 h-4 text-destructive" />
+                            <span className="font-semibold text-destructive">OLT Disconnected</span>
                           </div>
-                          <span className="text-xs text-muted-foreground font-mono">{healthPercent}%</span>
-                        </div>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                              <span className="font-medium text-green-500">{group.online}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-orange-500"></span>
+                              <span className="font-medium text-orange-500">{group.offline}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-destructive"></span>
+                              <span className="font-medium text-destructive">{group.los + group.dying_gasp}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                              <span className="font-medium text-purple-500">{group.olt_disconnected}</span>
+                            </div>
+                            {/* Health bar */}
+                            <div className="hidden md:flex items-center gap-2 min-w-[120px]">
+                              <div className="w-20 h-2 rounded-full bg-muted overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full transition-all ${
+                                    healthPercent >= 90 ? 'bg-green-500' :
+                                    healthPercent >= 70 ? 'bg-yellow-500' :
+                                    healthPercent >= 50 ? 'bg-orange-500' : 'bg-destructive'
+                                  }`}
+                                  style={{ width: `${healthPercent}%` }}
+                                />
+                              </div>
+                              <span className="text-xs text-muted-foreground font-mono">{healthPercent}%</span>
+                            </div>
+                          </>
+                        )}
                       </div>
                     </button>
 
                     {/* PON Ports Table - Expanded */}
                     {isExpanded && (
                       <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left">
+                        {group.total_onu > 0 && group.olt_disconnected >= group.total_onu ? (
+                          <div className="flex flex-col items-center justify-center py-12 px-4 border-t border-border bg-muted/10">
+                            <WifiOff className="w-12 h-12 text-destructive/50 mb-3" />
+                            <h3 className="text-lg font-medium text-foreground">OLT is Disconnected</h3>
+                            <p className="text-sm text-muted-foreground mt-1 max-w-sm text-center">
+                              Cannot display PON statistics because connection to this OLT device is currently lost.
+                            </p>
+                          </div>
+                        ) : (
+                          <table className="w-full text-sm text-left">
                           <thead className="text-xs text-muted-foreground uppercase bg-muted/20">
                             <tr>
                               <th className="px-6 py-3">PON Port</th>
@@ -313,6 +339,7 @@ const PONMonitoringPage = () => {
                               <th className="px-6 py-3 text-center">Offline</th>
                               <th className="px-6 py-3 text-center">LOS</th>
                               <th className="px-6 py-3 text-center">Dying Gasp</th>
+                              <th className="px-6 py-3 text-center">OLT Disconnect</th>
                               <th className="px-6 py-3 text-center">Health</th>
                               <th className="px-6 py-3 text-center">Actions</th>
                             </tr>
@@ -349,6 +376,11 @@ const PONMonitoringPage = () => {
                                     </span>
                                   </td>
                                   <td className="px-6 py-3 text-center">
+                                    <span className={`font-medium ${pon.olt_disconnected > 0 ? 'text-purple-500' : 'text-muted-foreground'}`}>
+                                      {pon.olt_disconnected}
+                                    </span>
+                                  </td>
+                                  <td className="px-6 py-3 text-center">
                                     <div className="flex items-center justify-center gap-2">
                                       <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
                                         <div
@@ -379,6 +411,7 @@ const PONMonitoringPage = () => {
                             })}
                           </tbody>
                         </table>
+                        )}
                       </div>
                     )}
                   </div>
@@ -437,6 +470,7 @@ const PONONUListModal = ({ ponId, ponName, isOpen, onClose }: ONUListModalProps)
       case 'ONLINE': return 'bg-green-500/10 text-green-500 border-green-500/20';
       case 'LOS': return 'bg-red-500/10 text-red-500 border-red-500/20';
       case 'DYING_GASP': return 'bg-orange-500/10 text-orange-500 border-orange-500/20';
+      case 'OLT_DISCONNECT': return 'bg-purple-500/10 text-purple-500 border-purple-500/20';
       case 'OFFLINE': return 'bg-neutral-500/10 text-neutral-500 border-neutral-500/20';
       default: return 'bg-neutral-500/10 text-neutral-500 border-neutral-500/20';
     }

@@ -181,6 +181,21 @@ func (s *PollingScheduler) executePollCycle() {
 	for result := range resultCh {
 		if result.Error != nil {
 			log.Printf("[Scheduler] OLT %s poll error: %v", result.OLT.Name, result.Error)
+			
+			// Mass update ONUs to OLT_DISCONNECT
+			errEvent := s.eventRepo.LogMassOLTDisconnect(result.OLT.ID)
+			if errEvent != nil {
+				log.Printf("[Scheduler] Failed to log mass disconnect events for OLT %s: %v", result.OLT.Name, errEvent)
+			}
+			
+			errUpdate := s.onuRepo.SetAllToOLTDisconnected(result.OLT.ID)
+			if errUpdate != nil {
+				log.Printf("[Scheduler] Failed to mass update ONUs to disconnect for OLT %s: %v", result.OLT.Name, errUpdate)
+			} else {
+				// Broadcast that things changed
+				ws.Broadcast("customer.status.changed", nil)
+			}
+			
 			continue
 		}
 

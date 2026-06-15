@@ -8,6 +8,7 @@ import (
 type ONURealtimeRepository interface {
 	FindByCustomerID(customerID string) (*models.ONURealtime, error)
 	Upsert(onu *models.ONURealtime) error
+	SetAllToOLTDisconnected(oltID uint) error
 }
 
 type onuRealtimeRepository struct{}
@@ -37,4 +38,18 @@ func (r *onuRealtimeRepository) Upsert(onu *models.ONURealtime) error {
 	existing.LastSeenAt = onu.LastSeenAt
 	existing.UpdatedAt = time.Now()
 	return DB.Save(&existing).Error
+}
+
+func (r *onuRealtimeRepository) SetAllToOLTDisconnected(oltID uint) error {
+	query := `
+		UPDATE onu_realtimes 
+		SET status = 'OLT_DISCONNECT', updated_at = CURRENT_TIMESTAMP
+		WHERE customer_id IN (
+			SELECT pon_ports.pon_name || ':' || customers.on_uid
+			FROM customers
+			JOIN pon_ports ON customers.pon_id = pon_ports.id
+			WHERE customers.olt_id = ?
+		) AND status != 'OLT_DISCONNECT'
+	`
+	return DB.Exec(query, oltID).Error
 }

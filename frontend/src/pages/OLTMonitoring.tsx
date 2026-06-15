@@ -26,7 +26,7 @@ interface OLTDevice {
   vendor: string;
   ip_address: string;
   username: string;
-  status: string;
+  is_active: boolean;
   last_connected_at: string;
   created_at: string;
   updated_at: string;
@@ -37,7 +37,7 @@ interface OLTStats {
   name: string;
   vendor: string;
   ip_address: string;
-  status: string;
+  is_active: boolean;
   last_connected_at: string;
   total_onu: number;
   online: number;
@@ -199,7 +199,7 @@ const OLTMonitoringPage = () => {
   const olts: OLTDevice[] = oltData?.data || [];
   const stats: OLTStats[] = statsData?.data || [];
   const totalOLT = stats.length;
-  const connectedOLT = stats.filter(s => s.status === 'CONNECTED').length;
+  const connectedOLT = stats.filter(s => s.is_active).length;
   const disconnectedOLT = totalOLT - connectedOLT;
   const globalTotalONU = stats.reduce((acc, curr) => acc + curr.total_onu, 0);
 
@@ -369,14 +369,12 @@ const OLTMonitoringPage = () => {
                       <td className="px-4 py-4">
                         <Badge
                           className={
-                            olt.status === 'CONNECTED'
+                            olt.is_active
                               ? 'bg-green-500/10 text-green-500 border-green-500/20'
-                              : olt.status === 'DISCONNECTED'
-                              ? 'bg-destructive/10 text-destructive border-destructive/20'
-                              : 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20'
+                              : 'bg-destructive/10 text-destructive border-destructive/20'
                           }
                         >
-                          {olt.status || 'UNKNOWN'}
+                          {olt.is_active ? 'CONNECTED' : 'DISCONNECTED'}
                         </Badge>
                         {test && !test.loading && (
                           <span className={`ml-2 text-xs ${test.status === 'CONNECTED' ? 'text-green-500' : 'text-destructive'}`}>

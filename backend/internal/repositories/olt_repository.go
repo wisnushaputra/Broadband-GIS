@@ -82,7 +82,8 @@ func (r *oltRepository) GetAllStats() ([]models.OLTStats, error) {
 			SUM(CASE WHEN r.status = 'ONLINE' THEN 1 ELSE 0 END) as online,
 			SUM(CASE WHEN r.status = 'OFFLINE' OR r.status IS NULL THEN 1 ELSE 0 END) as offline,
 			SUM(CASE WHEN r.status = 'LOS' THEN 1 ELSE 0 END) as los,
-			SUM(CASE WHEN r.status = 'DYING_GASP' THEN 1 ELSE 0 END) as dying_gasp
+			SUM(CASE WHEN r.status = 'DYING_GASP' THEN 1 ELSE 0 END) as dying_gasp,
+			SUM(CASE WHEN r.status = 'OLT_DISCONNECT' THEN 1 ELSE 0 END) as olt_disconnected
 		FROM olt_devices o
 		LEFT JOIN customers c ON c.olt_id = o.id
 		LEFT JOIN onu_realtimes r ON r.customer_id = c.customer_id
@@ -108,7 +109,8 @@ func (r *oltRepository) GetStatsByID(id uint) (*models.OLTStats, error) {
 			SUM(CASE WHEN r.status = 'ONLINE' THEN 1 ELSE 0 END) as online,
 			SUM(CASE WHEN r.status = 'OFFLINE' OR r.status IS NULL THEN 1 ELSE 0 END) as offline,
 			SUM(CASE WHEN r.status = 'LOS' THEN 1 ELSE 0 END) as los,
-			SUM(CASE WHEN r.status = 'DYING_GASP' THEN 1 ELSE 0 END) as dying_gasp
+			SUM(CASE WHEN r.status = 'DYING_GASP' THEN 1 ELSE 0 END) as dying_gasp,
+			SUM(CASE WHEN r.status = 'OLT_DISCONNECT' THEN 1 ELSE 0 END) as olt_disconnected
 		FROM olt_devices o
 		LEFT JOIN customers c ON c.olt_id = o.id
 		LEFT JOIN onu_realtimes r ON r.customer_id = c.customer_id

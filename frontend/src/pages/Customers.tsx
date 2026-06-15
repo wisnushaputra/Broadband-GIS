@@ -189,6 +189,7 @@ const CustomersPage = () => {
               <option value="OFFLINE">Offline</option>
               <option value="LOS">LOS</option>
               <option value="DYING_GASP">Dying Gasp</option>
+              <option value="OLT_DISCONNECT">OLT Disconnect</option>
             </select>
             <div className="flex gap-2">
               <Button variant="outline" className="h-12 border-border cursor-pointer whitespace-nowrap" onClick={handleDownloadFormat}>
@@ -207,6 +208,17 @@ const CustomersPage = () => {
 
       <Card className="flex-1 border-border bg-card/50 backdrop-blur overflow-hidden flex flex-col">
         <div className="overflow-auto flex-1 p-0">
+          {oltFilter !== 'ALL' && data?.data && data.data.length > 0 && data.data.every(c => c.status === 'OLT_DISCONNECT') ? (
+            <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center">
+              <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-4">
+                <Activity className="w-8 h-8 text-destructive opacity-50" />
+              </div>
+              <h2 className="text-2xl font-bold text-foreground">OLT Disconnected</h2>
+              <p className="text-muted-foreground mt-2 max-w-md">
+                Cannot display customer data because the connection to this OLT device is currently lost.
+              </p>
+            </div>
+          ) : (
           <table className="w-full text-sm text-left">
             <thead className="text-xs text-muted-foreground uppercase bg-muted sticky top-0 z-10 shadow-sm">
               <tr>
@@ -214,6 +226,7 @@ const CustomersPage = () => {
                 <th className="px-6 py-4 font-medium">Name</th>
                 <th className="px-6 py-4 font-medium">Address</th>
                 <th className="px-6 py-4 font-medium">ONU SN</th>
+                <th className="px-6 py-4 font-medium">Status</th>
                 <th className="px-6 py-4 font-medium text-right">Actions</th>
               </tr>
             </thead>
@@ -233,14 +246,14 @@ const CustomersPage = () => {
                     Failed to load customers.
                   </td>
                 </tr>
-              ) : data?.data?.length === 0 ? (
+              ) : (data?.data?.filter(c => statusFilter === 'OLT_DISCONNECT' || c.status !== 'OLT_DISCONNECT')?.length === 0) ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-10 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-6 py-10 text-center text-muted-foreground">
                     No customers found matching "{debouncedSearch}"
                   </td>
                 </tr>
               ) : (
-                data?.data?.map((customer) => (
+                data?.data?.filter(c => statusFilter === 'OLT_DISCONNECT' || c.status !== 'OLT_DISCONNECT')?.map((customer) => (
                   <tr key={customer.id} className="hover:bg-accent/50 transition-colors">
                     <td className="px-6 py-4 font-mono font-medium text-primary">
                       {customer.customer_id}
@@ -250,6 +263,13 @@ const CustomersPage = () => {
                       {customer.address}
                     </td>
                     <td className="px-6 py-4 font-mono text-xs">{customer.onu_serial_number || '-'}</td>
+                    <td className="px-6 py-4">
+                      {customer.status === 'ONLINE' && <span className="px-2 py-1 text-xs font-medium rounded-full bg-green-500/10 text-green-500">ONLINE</span>}
+                      {customer.status === 'LOS' && <span className="px-2 py-1 text-xs font-medium rounded-full bg-red-500/10 text-red-500 animate-pulse">LOS</span>}
+                      {customer.status === 'DYING_GASP' && <span className="px-2 py-1 text-xs font-medium rounded-full bg-orange-500/10 text-orange-500">DYING GASP</span>}
+                      {customer.status === 'OLT_DISCONNECT' && <span className="px-2 py-1 text-xs font-medium rounded-full bg-purple-500/10 text-purple-500">OLT DISCONNECT</span>}
+                      {(!customer.status || customer.status === 'OFFLINE') && <span className="px-2 py-1 text-xs font-medium rounded-full bg-neutral-500/10 text-neutral-500">OFFLINE</span>}
+                    </td>
                     <td className="px-6 py-4 text-right">
                       <button 
                         className="text-xs font-medium text-primary hover:underline px-3 py-1 bg-primary/10 rounded-md"
@@ -263,6 +283,7 @@ const CustomersPage = () => {
               )}
             </tbody>
           </table>
+          )}
         </div>
         <div className="p-4 border-t border-border flex justify-between items-center bg-card text-sm text-muted-foreground">
           <span>Showing {data?.data?.length || 0} of {data?.total || 0} customers</span>

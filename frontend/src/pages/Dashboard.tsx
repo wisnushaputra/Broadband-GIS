@@ -122,6 +122,7 @@ const DashboardPage = () => {
       case 'ONLINE': return <span className="px-2 py-1 text-xs font-medium rounded-full bg-primary/20 text-primary">ONLINE</span>;
       case 'LOS': return <span className="px-2 py-1 text-xs font-medium rounded-full bg-destructive/20 text-destructive animate-pulse">LOS</span>;
       case 'DYING_GASP': return <span className="px-2 py-1 text-xs font-medium rounded-full bg-amber-500/20 text-amber-500">DYING GASP</span>;
+      case 'OLT_DISCONNECT': return <span className="px-2 py-1 text-xs font-medium rounded-full bg-purple-500/20 text-purple-500">OLT DISCONNECT</span>;
       default: return <span className="px-2 py-1 text-xs font-medium rounded-full bg-muted text-muted-foreground">OFFLINE</span>;
     }
   };

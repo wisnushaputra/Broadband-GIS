@@ -40,6 +40,7 @@ const getStatusBadge = (status: string) => {
     case 'ONLINE': return <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/20">ONLINE</Badge>;
     case 'LOS': return <Badge variant="outline" className="bg-red-500/10 text-red-500 border-red-500/20">LOS</Badge>;
     case 'DYING_GASP': return <Badge variant="outline" className="bg-orange-500/10 text-orange-500 border-orange-500/20">DYING GASP</Badge>;
+    case 'OLT_DISCONNECT': return <Badge variant="outline" className="bg-purple-500/10 text-purple-500 border-purple-500/20">OLT DISCONNECT</Badge>;
     case 'OFFLINE': return <Badge variant="outline" className="bg-neutral-500/10 text-neutral-500 border-neutral-500/20">OFFLINE</Badge>;
     default: return <Badge variant="outline">{status}</Badge>;
   }
@@ -120,6 +121,7 @@ const EventsPage = () => {
               <SelectItem value="LOS">LOS</SelectItem>
               <SelectItem value="DYING_GASP">DYING GASP</SelectItem>
               <SelectItem value="OFFLINE">OFFLINE</SelectItem>
+              <SelectItem value="OLT_DISCONNECT">OLT DISCONNECT</SelectItem>
             </SelectContent>
           </Select>
         </div>

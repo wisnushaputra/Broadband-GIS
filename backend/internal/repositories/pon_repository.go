@@ -54,7 +54,8 @@ func (r *ponRepository) GetAllStats() ([]models.PONStats, error) {
 			SUM(CASE WHEN r.status = 'ONLINE' THEN 1 ELSE 0 END) as online,
 			SUM(CASE WHEN r.status = 'OFFLINE' OR r.status IS NULL THEN 1 ELSE 0 END) as offline,
 			SUM(CASE WHEN r.status = 'LOS' THEN 1 ELSE 0 END) as los,
-			SUM(CASE WHEN r.status = 'DYING_GASP' THEN 1 ELSE 0 END) as dying_gasp
+			SUM(CASE WHEN r.status = 'DYING_GASP' THEN 1 ELSE 0 END) as dying_gasp,
+			SUM(CASE WHEN r.status = 'OLT_DISCONNECT' THEN 1 ELSE 0 END) as olt_disconnected
 		FROM pon_ports p
 		JOIN olt_devices o ON o.id = p.olt_id
 		LEFT JOIN customers c ON c.pon_id = p.id
@@ -75,7 +76,8 @@ func (r *ponRepository) GetStatsByID(id uint) (*models.PONStats, error) {
 			SUM(CASE WHEN r.status = 'ONLINE' THEN 1 ELSE 0 END) as online,
 			SUM(CASE WHEN r.status = 'OFFLINE' OR r.status IS NULL THEN 1 ELSE 0 END) as offline,
 			SUM(CASE WHEN r.status = 'LOS' THEN 1 ELSE 0 END) as los,
-			SUM(CASE WHEN r.status = 'DYING_GASP' THEN 1 ELSE 0 END) as dying_gasp
+			SUM(CASE WHEN r.status = 'DYING_GASP' THEN 1 ELSE 0 END) as dying_gasp,
+			SUM(CASE WHEN r.status = 'OLT_DISCONNECT' THEN 1 ELSE 0 END) as olt_disconnected
 		FROM pon_ports p
 		JOIN olt_devices o ON o.id = p.olt_id
 		LEFT JOIN customers c ON c.pon_id = p.id

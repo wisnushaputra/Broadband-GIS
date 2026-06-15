@@ -34,16 +34,18 @@ type OLTStats struct {
 	Offline         int       `json:"offline"`
 	LOS             int       `json:"los"`
 	DyingGasp       int       `json:"dying_gasp"`
+	OLTDisconnected int       `json:"olt_disconnected"`
 }
 
 type PONStats struct {
-	ID        uint   `json:"id"`
-	OLTID     uint   `json:"olt_id"`
-	OLTName   string `json:"olt_name"`
-	PONName   string `json:"pon_name"`
-	TotalONU  int    `json:"total_onu"`
-	Online    int    `json:"online"`
-	Offline   int    `json:"offline"`
-	LOS       int    `json:"los"`
-	DyingGasp int    `json:"dying_gasp"`
+	ID              uint   `json:"id"`
+	OLTID           uint   `json:"olt_id"`
+	OLTName         string `json:"olt_name"`
+	PONName         string `json:"pon_name"`
+	TotalONU        int    `json:"total_onu"`
+	Online          int    `json:"online"`
+	Offline         int    `json:"offline"`
+	LOS             int    `json:"los"`
+	DyingGasp       int    `json:"dying_gasp"`
+	OLTDisconnected int    `json:"olt_disconnected"`
 }

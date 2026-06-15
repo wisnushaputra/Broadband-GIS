@@ -103,6 +103,13 @@ func (r *dashboardRepository) GetSummary() (DashboardSummary, error) {
 		return summary, errs[0]
 	}
 
+	knownStatuses := summary.Online + summary.LOS + summary.DyingGasp
+	if summary.TotalCustomers > knownStatuses {
+		summary.Offline = summary.TotalCustomers - knownStatuses
+	} else {
+		summary.Offline = 0
+	}
+
 	return summary, nil
 }
 

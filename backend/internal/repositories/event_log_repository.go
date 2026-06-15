@@ -27,6 +27,7 @@ type EventLogRepository interface {
 	FindAll(filter EventFilter) ([]EventLogResponse, int64, error)
 	GetByID(id uint) (*EventLogResponse, error)
 	Create(event *models.EventLog) error
+	LogMassOLTDisconnect(oltID uint) error
 }
 
 type eventLogRepository struct{}
@@ -84,4 +85,22 @@ func (r *eventLogRepository) GetByID(id uint) (*EventLogResponse, error) {
 
 func (r *eventLogRepository) Create(event *models.EventLog) error {
 	return DB.Create(event).Error
+}
+
+func (r *eventLogRepository) LogMassOLTDisconnect(oltID uint) error {
+	query := `
+		INSERT INTO event_logs (customer_id, old_status, new_status, event_type, message, created_at)
+		SELECT 
+			r.customer_id,
+			r.status,
+			'OLT_DISCONNECT',
+			'STATUS_CHANGE',
+			'OLT Connection Lost',
+			CURRENT_TIMESTAMP
+		FROM onu_realtimes r
+		JOIN customers c ON c.olt_id = ?
+		JOIN pon_ports p ON p.id = c.pon_id AND (p.pon_name || ':' || c.on_uid) = r.customer_id
+		WHERE r.status != 'OLT_DISCONNECT'
+	`
+	return DB.Exec(query, oltID).Error
 }

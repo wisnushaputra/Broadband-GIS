@@ -135,12 +135,12 @@ func (s *oltService) TestConnection(id uint) (bool, error) {
 	}
 
 	// MVP: Test connection via simple TCP dial to port 22
-	address := fmt.Sprintf("%s:22", olt.IPAddress)
+	address := fmt.Sprintf("%s:%d", olt.IPAddress, olt.Port)
 	conn, err := net.DialTimeout("tcp", address, 3*time.Second)
 	if err != nil {
 		olt.IsActive = false
 		s.oltRepo.Update(olt)
-		return false, fmt.Errorf("failed to reach OLT on port 22: %v", err)
+		return false, fmt.Errorf("failed to reach OLT on port %d: %v", olt.Port, err)
 	}
 	conn.Close()
 
