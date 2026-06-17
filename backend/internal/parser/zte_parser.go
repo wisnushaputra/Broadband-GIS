@@ -69,6 +69,8 @@ func (p *ZTEParser) parseLine(ponName, line string) *ONUStatus {
 		return nil
 	}
 	actualPonName := parts[0]
+	actualPonName = strings.TrimPrefix(actualPonName, "gpon-onu_")
+	actualPonName = strings.TrimPrefix(actualPonName, "epon-onu_")
 	onuID := parts[1]
 
 	adminState := fields[1]

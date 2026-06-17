@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"broadband-gis/internal/models"
+	"fmt"
 )
 
 type CustomerFilter struct {
@@ -37,7 +38,7 @@ func (r *customerRepository) FindAll(limit, offset int, filter CustomerFilter) (
 		Select("customers.*, onu_realtimes.status as status, onu_realtimes.updated_at as last_seen_at").
 		Joins("LEFT JOIN pon_ports ON pon_ports.id = customers.pon_id").
 		Joins("LEFT JOIN olt_devices ON olt_devices.id = customers.olt_id").
-		Joins("LEFT JOIN onu_realtimes ON onu_realtimes.customer_id = (pon_ports.pon_name || ':' || customers.on_uid)").
+		Joins("LEFT JOIN onu_realtimes ON onu_realtimes.customer_id = customers.customer_id").
 		Preload("PONPort").Preload("PONPort.OLTDevice")
 
 	if filter.Search != "" {
@@ -89,14 +90,13 @@ func (r *customerRepository) FindByCustomerID(customerID string) (*models.Custom
 }
 
 func (r *customerRepository) FindOrCreateAutoDiscovered(oltID, ponID uint, ponName, onuID string) (*models.Customer, error) {
-	customerID := ponName + ":" + onuID
 	var customer models.Customer
-	
-	err := DB.Where("customer_id = ?", customerID).First(&customer).Error
+	err := DB.Where("olt_id = ? AND pon_id = ? AND on_uid = ?", oltID, ponID, onuID).First(&customer).Error
 	if err == nil {
 		return &customer, nil
 	}
 
+	customerID := fmt.Sprintf("%d:%s:%s", oltID, ponName, onuID)
 	// Create if not found
 	customer = models.Customer{
 		CustomerID: customerID,

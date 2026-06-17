@@ -502,7 +502,7 @@ const PONONUListModal = ({ ponId, ponName, isOpen, onClose }: ONUListModalProps)
             <div className="flex items-center justify-center py-12">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
-          ) : data?.data?.customers && data.data.customers.length > 0 ? (
+          ) : data?.data && data.data.length > 0 ? (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -513,13 +513,13 @@ const PONONUListModal = ({ ponId, ponName, isOpen, onClose }: ONUListModalProps)
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.data.customers.map((c: any) => (
+                {data.data.map((c: any) => (
                   <TableRow key={c.id}>
                     <TableCell className="font-mono text-primary font-medium">{c.customer_id}</TableCell>
                     <TableCell>{c.name || <span className="text-muted-foreground italic">Unknown</span>}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={getStatusColor(c.status)}>
-                        {c.status}
+                        {c.status || 'OFFLINE'}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">

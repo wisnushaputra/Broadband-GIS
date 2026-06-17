@@ -78,6 +78,8 @@ func (e *CommandExecutor) DiscoverPONPorts(olt *models.OLTDevice, password strin
 	if err != nil {
 		return nil, fmt.Errorf("failed to run show card: %w", err)
 	}
+	
+	log.Printf("[Executor] OLT %s show card output:\n%s", olt.Name, output)
 
 	var discoveredPorts []string
 	lines := strings.Split(output, "\n")

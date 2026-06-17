@@ -242,22 +242,22 @@ func (s *PollingScheduler) processONUStatus(oltID uint, onu parser.ONUStatus) in
 	now := time.Now()
 	eventsGenerated := 0
 
-	// Build the customer ID lookup key from PON + ONU ID
-	// This matches the ONU to its customer record
-	customerKey := onu.ONUIndex // e.g. "1/1/1:13"
-
 	// --- AUTO DISCOVERY ---
 	// 1. Ensure PON Port exists
 	pon, err := s.ponRepo.FindOrCreate(oltID, onu.PONName)
 	if err != nil {
 		log.Printf("[Scheduler] Auto-discovery: Failed to ensure PON port %s: %v", onu.PONName, err)
-	} else {
-		// 2. Ensure Customer exists
-		_, err = s.customerRepo.FindOrCreateAutoDiscovered(oltID, pon.ID, onu.PONName, onu.ONUID)
-		if err != nil {
-			log.Printf("[Scheduler] Auto-discovery: Failed to ensure Customer %s: %v", customerKey, err)
-		}
+		return 0
 	}
+	
+	// 2. Ensure Customer exists
+	customer, err := s.customerRepo.FindOrCreateAutoDiscovered(oltID, pon.ID, onu.PONName, onu.ONUID)
+	if err != nil {
+		log.Printf("[Scheduler] Auto-discovery: Failed to ensure Customer %s: %v", onu.ONUIndex, err)
+		return 0
+	}
+
+	customerKey := customer.CustomerID
 
 	// Find existing realtime record
 	existing, err := s.onuRepo.FindByCustomerID(customerKey)

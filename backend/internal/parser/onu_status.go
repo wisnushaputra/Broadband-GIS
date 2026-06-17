@@ -14,6 +14,7 @@ type ONUStatus struct {
 // StatusMapping maps raw ZTE phase states to normalized status values
 var StatusMapping = map[string]string{
 	"working":   "ONLINE",
+	"operation": "ONLINE",
 	"LOS":       "LOS",
 	"los":       "LOS",
 	"DyingGasp": "DYING_GASP",
@@ -22,6 +23,7 @@ var StatusMapping = map[string]string{
 	"OffLine":   "OFFLINE",
 	"offline":   "OFFLINE",
 	"Offline":   "OFFLINE",
+	"unknown":   "OFFLINE",
 }
 
 // MapStatus converts a raw OLT phase state to a normalized status string

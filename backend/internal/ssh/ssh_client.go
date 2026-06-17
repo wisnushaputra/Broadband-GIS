@@ -160,11 +160,11 @@ func (s *SSHClient) IsConnected() bool {
 	}
 
 	// Send a keepalive-style request to test the connection
-	_, _, err := s.client.SendRequest("keepalive@openssh.com", true, nil)
+	// For OLTs (network devices), they might reject the request if wantReply=true,
+	// so we set it to false. If the connection is broken, SendRequest will fail to write.
+	_, _, err := s.client.SendRequest("keepalive@openssh.com", false, nil)
 	if err != nil {
-		// Fallback: try a TCP-level check
-		_, _, tcpErr := s.client.Conn.SendRequest("keepalive@openssh.com", true, nil)
-		return tcpErr == nil
+		return false
 	}
 	return true
 }

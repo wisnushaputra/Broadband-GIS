@@ -37,7 +37,7 @@ interface OLTStats {
   name: string;
   vendor: string;
   ip_address: string;
-  is_active: boolean;
+  status: string;
   last_connected_at: string;
   total_onu: number;
   online: number;
@@ -199,7 +199,7 @@ const OLTMonitoringPage = () => {
   const olts: OLTDevice[] = oltData?.data || [];
   const stats: OLTStats[] = statsData?.data || [];
   const totalOLT = stats.length;
-  const connectedOLT = stats.filter(s => s.is_active).length;
+  const connectedOLT = stats.filter(s => s.status === 'CONNECTED').length;
   const disconnectedOLT = totalOLT - connectedOLT;
   const globalTotalONU = stats.reduce((acc, curr) => acc + curr.total_onu, 0);
 
