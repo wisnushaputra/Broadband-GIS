@@ -1,0 +1,31 @@
+# Development stage with hot reload using air
+FROM golang:1.24-bookworm
+
+WORKDIR /app
+
+# Install air for hot reload and required build tools
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    git gcc musl-dev sqlite3 libsqlite3-dev pkg-config && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install air globally
+RUN go install github.com/air-verse/air@v1.62.0
+
+# Copy go.mod and go.sum
+COPY go.mod go.sum ./
+
+# Download dependencies
+RUN go mod download
+
+# Copy source code
+COPY . .
+
+# Create data directory
+RUN mkdir -p /app/data
+
+# Expose backend port
+EXPOSE 8080
+
+# Run air to watch for changes and rebuild/restart
+CMD ["air", "-c", ".air.toml"]
