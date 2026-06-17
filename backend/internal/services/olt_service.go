@@ -59,6 +59,14 @@ func (s *oltService) GetOLTByID(id uint) (*models.OLTDevice, error) {
 }
 
 func (s *oltService) CreateOLT(req CreateOLTRequest) (*models.OLTDevice, error) {
+	if net.ParseIP(req.IPAddress) == nil {
+		return nil, errors.New("invalid IP address format")
+	}
+
+	if len(req.Password) < 3 {
+		return nil, errors.New("credential password too short")
+	}
+
 	encryptedPassword, err := utils.Encrypt(req.Password)
 	if err != nil {
 		return nil, errors.New("failed to encrypt password")
@@ -100,6 +108,9 @@ func (s *oltService) UpdateOLT(id uint, req UpdateOLTRequest) (*models.OLTDevice
 		olt.Vendor = *req.Vendor
 	}
 	if req.IPAddress != nil {
+		if net.ParseIP(*req.IPAddress) == nil {
+			return nil, errors.New("invalid IP address format")
+		}
 		olt.IPAddress = *req.IPAddress
 	}
 	if req.Port != nil && *req.Port > 0 {
@@ -109,6 +120,9 @@ func (s *oltService) UpdateOLT(id uint, req UpdateOLTRequest) (*models.OLTDevice
 		olt.Username = *req.Username
 	}
 	if req.Password != nil && *req.Password != "" {
+		if len(*req.Password) < 3 {
+			return nil, errors.New("credential password too short")
+		}
 		encryptedPassword, err := utils.Encrypt(*req.Password)
 		if err != nil {
 			return nil, errors.New("failed to encrypt password")

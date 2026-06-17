@@ -31,7 +31,22 @@ func (h *AlertHandler) GetActiveAlerts(c *gin.Context) {
 		alerts = []repositories.AlertResponse{} // ensures it returns [] instead of null
 	}
 
-	c.JSON(http.StatusOK, alerts)
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": alerts})
+}
+
+func (h *AlertHandler) GetAllAlerts(c *gin.Context) {
+	status := c.Query("status")
+	alerts, err := h.alertService.GetAllAlerts(status)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "message": "Failed to retrieve alerts", "error": err.Error()})
+		return
+	}
+
+	if alerts == nil {
+		alerts = []repositories.AlertResponse{} // ensures it returns [] instead of null
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": alerts})
 }
 
 func (h *AlertHandler) GetAlertByID(c *gin.Context) {

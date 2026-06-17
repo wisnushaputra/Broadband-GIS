@@ -6,6 +6,7 @@ import (
 
 type AlertService interface {
 	GetActiveAlerts() ([]repositories.AlertResponse, error)
+	GetAllAlerts(status string) ([]repositories.AlertResponse, error)
 	GetAlertByID(id uint) (*repositories.AlertResponse, error)
 }
 
@@ -21,6 +22,10 @@ func NewAlertService(repo repositories.AlertRepository) AlertService {
 
 func (s *alertService) GetActiveAlerts() ([]repositories.AlertResponse, error) {
 	return s.alertRepo.GetActiveAlerts()
+}
+
+func (s *alertService) GetAllAlerts(status string) ([]repositories.AlertResponse, error) {
+	return s.alertRepo.GetAllAlerts(status)
 }
 
 func (s *alertService) GetAlertByID(id uint) (*repositories.AlertResponse, error) {

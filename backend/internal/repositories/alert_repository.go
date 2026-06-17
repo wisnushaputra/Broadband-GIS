@@ -21,6 +21,7 @@ type AlertRepository interface {
 	Create(alert *models.MassOutageAlert) error
 	Update(alert *models.MassOutageAlert) error
 	GetActiveAlerts() ([]AlertResponse, error)
+	GetAllAlerts(status string) ([]AlertResponse, error)
 	GetAlertByID(id uint) (*AlertResponse, error)
 }
 
@@ -57,6 +58,21 @@ func (r *alertRepository) GetActiveAlerts() ([]AlertResponse, error) {
 		ORDER BY a.affected_percentage DESC
 	`
 	err := DB.Raw(query).Scan(&alerts).Error
+	return alerts, err
+}
+
+func (r *alertRepository) GetAllAlerts(status string) ([]AlertResponse, error) {
+	var alerts []AlertResponse
+	query := DB.Table("mass_outage_alerts a").
+		Select("a.id, a.alert_level, o.name as olt_name, p.pon_name, a.affected_count, a.affected_percentage, a.status, a.message, a.created_at").
+		Joins("JOIN olt_devices o ON o.id = a.olt_id").
+		Joins("JOIN pon_ports p ON p.id = a.pon_id")
+
+	if status != "" && status != "ALL" {
+		query = query.Where("a.status = ?", status)
+	}
+
+	err := query.Order("a.created_at DESC").Find(&alerts).Error
 	return alerts, err
 }
 

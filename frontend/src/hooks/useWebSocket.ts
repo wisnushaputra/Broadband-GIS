@@ -109,9 +109,10 @@ class WSClient {
 // Global instance to prevent multiple connections across component re-renders
 let wsInstance: WSClient | null = null;
 
+import { useAuthStore } from '../store/authStore';
+
 export const useWebSocket = () => {
-  const token = "mock-token"; // Temporarily hardcoded until auth is implemented
-  // const setConnectionStatus = useAppStore((state: any) => state.setConnectionStatus);
+  const token = useAuthStore((state) => state.token);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {

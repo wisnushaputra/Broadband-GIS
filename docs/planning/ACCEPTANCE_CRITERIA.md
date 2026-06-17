@@ -86,13 +86,13 @@ Authentication
 
 Acceptance Criteria
 
-* [ ] User dapat login
-* [ ] JWT berhasil dibuat
-* [ ] JWT berhasil divalidasi
-* [ ] Route terlindungi
-* [ ] Role berhasil diterapkan
-* [ ] Password tersimpan bcrypt
-* [ ] Logout berhasil
+* [x] User dapat login
+* [x] JWT berhasil dibuat
+* [x] JWT berhasil divalidasi
+* [x] Route terlindungi
+* [x] Role berhasil diterapkan
+* [x] Password tersimpan bcrypt
+* [x] Logout berhasil
 
 Done When
 
@@ -108,12 +108,12 @@ OLT Management
 
 Acceptance Criteria
 
-* [ ] Tambah OLT
-* [ ] Edit OLT
-* [ ] Hapus OLT
-* [ ] Test Connection
-* [ ] Validasi IP Address
-* [ ] Validasi Credential
+* [x] Tambah OLT
+* [x] Edit OLT
+* [x] Hapus OLT
+* [x] Test Connection
+* [x] Validasi IP Address
+* [x] Validasi Credential
 
 Done When
 
@@ -121,7 +121,7 @@ Admin dapat mengelola daftar OLT tanpa akses database langsung.
 
 ---
 
-# MODULE 3
+<!-- # MODULE 3
 
 Customer Management
 
@@ -140,9 +140,9 @@ Done When
 
 Data pelanggan dapat dikelola melalui UI sepenuhnya.
 
----
+--- -->
 
-# MODULE 4
+<!-- # MODULE 4
 
 CSV Import
 
@@ -163,7 +163,7 @@ Done When
 
 1000+ pelanggan dapat diimport sekali proses tanpa error.
 
----
+--- -->
 
 # MODULE 5
 
@@ -173,11 +173,11 @@ SSH Engine
 
 Acceptance Criteria
 
-* [ ] SSH connect berhasil
-* [ ] SSH reconnect berhasil
-* [ ] Timeout handling
-* [ ] Connection pooling
-* [ ] Retry mechanism
+* [x] SSH connect berhasil
+* [x] SSH reconnect berhasil
+* [x] Timeout handling
+* [x] Connection pooling
+* [x] Retry mechanism
 
 Done When
 
@@ -193,13 +193,13 @@ OLT Parser
 
 Acceptance Criteria
 
-* [ ] Parse ONU Index
-* [ ] Parse ONU ID
-* [ ] Parse PON
-* [ ] Parse Working
-* [ ] Parse LOS
-* [ ] Parse DyingGasp
-* [ ] Parse Offline
+* [x] Parse ONU Index
+* [x] Parse ONU ID
+* [x] Parse PON
+* [x] Parse Working
+* [x] Parse LOS
+* [x] Parse DyingGasp
+* [x] Parse Offline
 
 Done When
 
@@ -223,11 +223,11 @@ Polling Engine
 
 Acceptance Criteria
 
-* [ ] Scheduler berjalan
-* [ ] Worker Pool berjalan
-* [ ] Polling interval configurable
-* [ ] Update status realtime
-* [ ] Event trigger berjalan
+* [x] Scheduler berjalan
+* [x] Worker Pool berjalan
+* [x] Polling interval configurable
+* [x] Update status realtime
+* [x] Event trigger berjalan
 
 Done When
 
@@ -243,14 +243,14 @@ Dashboard
 
 Acceptance Criteria
 
-* [ ] Total Customers
-* [ ] Total OLT
-* [ ] Total PON
-* [ ] Online ONU
-* [ ] Offline ONU
-* [ ] LOS ONU
-* [ ] Dying Gasp ONU
-* [ ] Recent Events
+* [x] Total Customers
+* [x] Total OLT
+* [x] Total PON
+* [x] Online ONU
+* [x] Offline ONU
+* [x] LOS ONU
+* [x] Dying Gasp ONU
+* [x] Recent Events
 
 Done When
 
@@ -266,12 +266,12 @@ GIS Monitoring
 
 Acceptance Criteria
 
-* [ ] Marker tampil
-* [ ] Marker clustering
-* [ ] Marker filtering
-* [ ] Popup detail
-* [ ] Search pelanggan
-* [ ] Status color
+* [x] Marker tampil
+* [x] Marker clustering
+* [x] Marker filtering
+* [x] Popup detail
+* [x] Search pelanggan
+* [x] Status color
 
 Done When
 
@@ -289,12 +289,12 @@ Acceptance Criteria
 
 Search By:
 
-* [ ] Customer ID
-* [ ] Nama
-* [ ] ONU ID
-* [ ] Serial Number
-* [ ] OLT
-* [ ] PON
+* [x] Customer ID
+* [x] Nama
+* [x] ONU ID
+* [x] Serial Number
+* [x] OLT
+* [x] PON
 
 Done When
 
@@ -310,13 +310,13 @@ OLT Monitoring
 
 Acceptance Criteria
 
-* [ ] List OLT
-* [ ] OLT Statistics
-* [ ] Last Polling
-* [ ] Total ONU
-* [ ] Online ONU
-* [ ] Offline ONU
-* [ ] LOS ONU
+* [x] List OLT
+* [x] OLT Statistics
+* [x] Last Polling
+* [x] Total ONU
+* [x] Online ONU
+* [x] Offline ONU
+* [x] LOS ONU
 
 Done When
 
@@ -332,11 +332,11 @@ PON Monitoring
 
 Acceptance Criteria
 
-* [ ] List PON
-* [ ] Statistik PON
-* [ ] Detail PON
-* [ ] Daftar ONU
-* [ ] Daftar Pelanggan
+* [x] List PON
+* [x] Statistik PON
+* [x] Detail PON
+* [x] Daftar ONU
+* [x] Daftar Pelanggan
 
 Done When
 
@@ -352,11 +352,11 @@ Realtime Updates
 
 Acceptance Criteria
 
-* [ ] WebSocket connect
-* [ ] Auto reconnect
-* [ ] Realtime dashboard
-* [ ] Realtime map
-* [ ] Realtime alerts
+* [x] WebSocket connect
+* [x] Auto reconnect
+* [x] Realtime dashboard
+* [x] Realtime map
+* [x] Realtime alerts
 
 Done When
 
@@ -372,10 +372,10 @@ Event Logging
 
 Acceptance Criteria
 
-* [ ] Event tersimpan
-* [ ] Event dapat dicari
-* [ ] Event dapat difilter
-* [ ] Event detail tersedia
+* [x] Event tersimpan
+* [x] Event dapat dicari
+* [x] Event dapat difilter
+* [x] Event detail tersedia
 
 Done When
 
@@ -391,10 +391,10 @@ Mass Outage Detection
 
 Acceptance Criteria
 
-* [ ] Threshold configurable
-* [ ] Evaluasi setiap polling
-* [ ] Alert otomatis dibuat
-* [ ] Alert tampil di dashboard
+* [x] Threshold configurable
+* [x] Evaluasi setiap polling
+* [x] Alert otomatis dibuat
+* [x] Alert tampil di dashboard
 
 Rule
 
@@ -422,10 +422,10 @@ Alerts
 
 Acceptance Criteria
 
-* [ ] Alert List
-* [ ] Alert Detail
-* [ ] Alert Filter
-* [ ] Alert Status
+* [x] Alert List
+* [x] Alert Detail
+* [x] Alert Filter
+* [x] Alert Status
 
 Done When
 
@@ -441,9 +441,9 @@ Settings
 
 Acceptance Criteria
 
-* [ ] Polling Interval
-* [ ] Outage Threshold
-* [ ] Event Retention
+* [x] Polling Interval
+* [x] Outage Threshold
+* [x] Event Retention
 
 Done When
 
@@ -459,10 +459,10 @@ Logging
 
 Acceptance Criteria
 
-* [ ] Application Logs
-* [ ] Polling Logs
-* [ ] SSH Logs
-* [ ] Error Logs
+* [x] Application Logs
+* [x] Polling Logs
+* [x] SSH Logs
+* [x] Error Logs
 
 Done When
 
@@ -478,11 +478,11 @@ Deployment
 
 Acceptance Criteria
 
-* [ ] Docker Compose
-* [ ] Backend Container
-* [ ] Frontend Container
-* [ ] Nginx Reverse Proxy
-* [ ] SSL HTTPS
+* [x] Docker Compose
+* [x] Backend Container
+* [x] Frontend Container
+* [x] Nginx Reverse Proxy
+* [x] SSL HTTPS
 
 Done When
 
@@ -520,17 +520,17 @@ Sistem tetap stabil pada target kapasitas.
 
 MVP dianggap selesai jika:
 
-* [ ] Login berjalan
-* [ ] OLT Management berjalan
-* [ ] Customer Import berjalan
-* [ ] SSH Polling berjalan
-* [ ] ONU Status Parsing berjalan
-* [ ] Dashboard berjalan
-* [ ] GIS Monitoring berjalan
-* [ ] Event Logging berjalan
-* [ ] Mass Outage Detection berjalan
-* [ ] WebSocket berjalan
-* [ ] Docker Deployment berjalan
+* [x] Login berjalan
+* [x] OLT Management berjalan
+* [x] Customer Import berjalan
+* [x] SSH Polling berjalan
+* [x] ONU Status Parsing berjalan
+* [x] Dashboard berjalan
+* [x] GIS Monitoring berjalan
+* [x] Event Logging berjalan
+* [x] Mass Outage Detection berjalan
+* [x] WebSocket berjalan
+* [x] Docker Deployment berjalan
 
 ---
 

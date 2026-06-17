@@ -352,7 +352,10 @@ const OLTMonitoringPage = () => {
                   <th className="px-4 py-3">Vendor</th>
                   <th className="px-4 py-3">IP Address</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">ONU</th>
+                  <th className="px-4 py-3">Total ONU</th>
+                  <th className="px-4 py-3">Online</th>
+                  <th className="px-4 py-3">Offline</th>
+                  <th className="px-4 py-3">LOS</th>
                   <th className="px-4 py-3">Last Poll</th>
                   <th className="px-4 py-3 rounded-tr-lg text-right">Actions</th>
                 </tr>
@@ -384,6 +387,15 @@ const OLTMonitoringPage = () => {
                       </td>
                       <td className="px-4 py-4 font-medium text-blue-500">
                         {oltStat?.total_onu ?? '-'}
+                      </td>
+                      <td className="px-4 py-4 font-medium text-green-500">
+                        {oltStat?.online ?? '-'}
+                      </td>
+                      <td className="px-4 py-4 font-medium text-gray-500">
+                        {oltStat?.offline ?? '-'}
+                      </td>
+                      <td className="px-4 py-4 font-medium text-destructive">
+                        {oltStat?.los ?? '-'}
                       </td>
                       <td className="px-4 py-4 text-xs text-muted-foreground">
                         {olt.last_connected_at

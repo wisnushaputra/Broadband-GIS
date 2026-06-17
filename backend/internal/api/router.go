@@ -19,6 +19,7 @@ func SetupRouter(cfg *config.Config, hub *ws.Hub) *gin.Engine {
 	}
 
 	r := gin.New()
+	r.Use(middleware.SlogLogger())
 	r.Use(gin.Recovery())
 
 	// Initialize dependencies
@@ -121,7 +122,7 @@ func SetupRouter(cfg *config.Config, hub *ws.Hub) *gin.Engine {
 
 		// Protected Routes
 		protected := v1.Group("/")
-		// protected.Use(middleware.AuthMiddleware(cfg)) // Disabled for MVP until Phase 10
+		protected.Use(middleware.AuthMiddleware(cfg))
 		{
 			protected.GET("/auth/me", authHandler.Me)
 
@@ -161,7 +162,8 @@ func SetupRouter(cfg *config.Config, hub *ws.Hub) *gin.Engine {
 			// Alert Routes
 			alertsGroup := protected.Group("/alerts")
 			{
-				alertsGroup.GET("", alertHandler.GetActiveAlerts)
+				alertsGroup.GET("", alertHandler.GetAllAlerts)
+				alertsGroup.GET("/active", alertHandler.GetActiveAlerts)
 				alertsGroup.GET("/:id", alertHandler.GetAlertByID)
 			}
 

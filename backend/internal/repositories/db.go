@@ -7,6 +7,8 @@ import (
 
 	"broadband-gis/internal/models"
 
+	"broadband-gis/internal/utils"
+
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -25,7 +27,7 @@ func InitDB(dbPath string) {
 
 	var err error
 	DB, err = gorm.Open(sqlite.Open(dbPath), &gorm.Config{
-		Logger: logger.Default.LogMode(logger.Info),
+		Logger: utils.NewSlogGormLogger(logger.Info),
 	})
 
 	if err != nil {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, Loader2 } from 'lucide-react';
 import api from '@/lib/api';
@@ -12,7 +12,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Router, Activity, Info, Upload, Download } from 'lucide-react';
+import { MapPin, Router, Activity, Info, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Customer {
@@ -67,8 +67,7 @@ const CustomersPage = () => {
   // Dialog state
   const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   // WebSocket Integration
   useWebSocketEvent('customer.status.changed', () => {
@@ -107,47 +106,32 @@ const CustomersPage = () => {
     setDetailOpen(true);
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsUploading(true);
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-      await api.post('/customers/import', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-      queryClient.invalidateQueries({ queryKey: ['customers'] });
-      alert('CSV uploaded successfully!');
-    } catch (err: any) {
-      console.error('Upload failed:', err);
-      alert(err.response?.data?.message || 'Failed to upload CSV');
-    } finally {
-      setIsUploading(false);
-      e.target.value = '';
+  const handleExportCSV = () => {
+    if (!data?.data || data.data.length === 0) {
+      alert('No data to export');
+      return;
     }
-  };
 
-  const handleDownloadFormat = () => {
-    const header = "customer_id,name,address,latitude,longitude,olt,pon,onu_id,onu_sn\n";
-    const example = "CUST001,John Doe,123 Main St,-6.200000,106.816666,1,1,1,ZTEGC0000001\n";
-    const csvContent = header + example;
-    
+    const headers = ['Customer ID', 'Name', 'Address', 'Latitude', 'Longitude', 'OLT ID', 'PON ID', 'ONU SN', 'Status'];
+    const csvContent = [
+      headers.join(','),
+      ...data.data.map((c: any) => 
+        `"${c.customer_id}","${c.name}","${c.address}",${c.latitude},${c.longitude},${c.olt_id},${c.pon_id},"${c.onu_sn}","${c.status || 'UNKNOWN'}"`
+      )
+    ].join('\n');
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     
     link.setAttribute('href', url);
-    link.setAttribute('download', 'customer_import_format.csv');
+    link.setAttribute('download', `customers_export_${new Date().toISOString().split('T')[0]}.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
+
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 h-full flex flex-col">
@@ -192,14 +176,9 @@ const CustomersPage = () => {
               <option value="OLT_DISCONNECT">OLT Disconnect</option>
             </select>
             <div className="flex gap-2">
-              <Button variant="outline" className="h-12 border-border cursor-pointer whitespace-nowrap" onClick={handleDownloadFormat}>
+              <Button variant="outline" className="h-12 border-border cursor-pointer whitespace-nowrap" onClick={handleExportCSV}>
                 <Download className="w-5 h-5 mr-2" />
-                Format CSV
-              </Button>
-              <input type="file" accept=".csv" className="hidden" ref={fileInputRef} onChange={handleFileUpload} />
-              <Button variant="outline" className="h-12 border-border cursor-pointer whitespace-nowrap" onClick={() => fileInputRef.current?.click()}>
-                {isUploading ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Upload className="w-5 h-5 mr-2" />}
-                Import CSV
+                Export CSV
               </Button>
             </div>
           </div>

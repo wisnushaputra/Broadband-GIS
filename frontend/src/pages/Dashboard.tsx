@@ -46,8 +46,8 @@ const fetchEvents = async (): Promise<EventLog[]> => {
 };
 
 const fetchActiveAlerts = async (): Promise<ActiveAlert[]> => {
-  const { data } = await api.get('/alerts');
-  return data;
+  const { data } = await api.get('/alerts/active');
+  return data.data; // Now wrapped in { success: true, data: [...] }
 };
 
 const DashboardPage = () => {

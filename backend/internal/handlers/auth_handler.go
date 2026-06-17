@@ -37,11 +37,13 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "Login successful",
-		"token":   token,
-		"user": gin.H{
-			"id":   user.ID,
-			"name": user.Name,
-			"role": user.Role,
+		"data": gin.H{
+			"token": token,
+			"user": gin.H{
+				"id":   user.ID,
+				"name": user.Name,
+				"role": user.Role,
+			},
 		},
 	})
 }
