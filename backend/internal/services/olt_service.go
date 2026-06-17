@@ -160,6 +160,7 @@ func (s *oltService) TestConnection(id uint) (bool, error) {
 
 	// Update status to connected
 	olt.IsActive = true
+	olt.LastConnectedAt = time.Now()
 	s.oltRepo.Update(olt)
 
 	return true, nil

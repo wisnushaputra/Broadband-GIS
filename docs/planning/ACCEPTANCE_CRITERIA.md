@@ -538,6 +538,7 @@ MVP dianggap selesai jika:
 
 Persyaratan sebelum produksi:
 
+
 * [ ] Semua Acceptance Criteria terpenuhi
 * [ ] Tidak ada bug kritikal
 * [ ] Tidak ada hardcoded credential

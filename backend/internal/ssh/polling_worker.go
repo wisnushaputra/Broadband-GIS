@@ -65,12 +65,15 @@ func (w *PollingWorker) PollOLT(olt *models.OLTDevice) PollResult {
 	if sshErr != nil {
 		// SSH connection failed — mark OLT as disconnected
 		log.Printf("[Worker] OLT %s SSH connection failed: %v", olt.Name, sshErr)
+		oltWithPorts.IsActive = false
+		w.oltRepo.Update(oltWithPorts)
 		result.Error = sshErr
 		return result
 	}
 
-	// SSH connection successful — update last_connected_at
+	// SSH connection successful — update connected status
 	now := time.Now()
+	oltWithPorts.IsActive = true
 	oltWithPorts.LastConnectedAt = now
 	w.oltRepo.Update(oltWithPorts)
 	log.Printf("[Worker] OLT %s SSH connected successfully", olt.Name)

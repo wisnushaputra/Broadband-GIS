@@ -42,14 +42,13 @@ func (r *onuRealtimeRepository) Upsert(onu *models.ONURealtime) error {
 
 func (r *onuRealtimeRepository) SetAllToOLTDisconnected(oltID uint) error {
 	query := `
-		UPDATE onu_realtimes 
+		UPDATE onu_realtimes
 		SET status = 'OLT_DISCONNECT', updated_at = CURRENT_TIMESTAMP
 		WHERE customer_id IN (
-			SELECT pon_ports.pon_name || ':' || customers.on_uid
+			SELECT customers.customer_id
 			FROM customers
-			JOIN pon_ports ON customers.pon_id = pon_ports.id
 			WHERE customers.olt_id = ?
-		) AND status != 'OLT_DISCONNECT'
+		) AND (status IS NULL OR status != 'OLT_DISCONNECT')
 	`
 	return DB.Exec(query, oltID).Error
 }

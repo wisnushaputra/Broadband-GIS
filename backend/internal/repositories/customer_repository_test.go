@@ -2,6 +2,7 @@ package repositories_test
 
 import (
 	"testing"
+	"time"
 
 	"broadband-gis/internal/models"
 	"broadband-gis/internal/repositories"
@@ -34,13 +35,38 @@ func setupTestDB() {
 	repositories.DB = db
 }
 
+func createTestNetwork(t *testing.T, isActive bool, lastConnectedAt time.Time, ponName string) (models.OLTDevice, models.PONPort) {
+	olt := models.OLTDevice{
+		Name:              "OLT " + ponName,
+		Vendor:            "ZTE",
+		IPAddress:         "192.0.2." + ponName,
+		Port:              22,
+		Username:          "admin",
+		PasswordEncrypted: "secret",
+		IsActive:          isActive,
+		LastConnectedAt:   lastConnectedAt,
+	}
+	assert.NoError(t, repositories.DB.Create(&olt).Error)
+
+	pon := models.PONPort{
+		OLTID:   olt.ID,
+		PONName: ponName,
+	}
+	assert.NoError(t, repositories.DB.Create(&pon).Error)
+
+	return olt, pon
+}
+
 func TestCustomerRepository_CreateAndFind(t *testing.T) {
 	setupTestDB()
 	repo := repositories.NewCustomerRepository()
+	_, pon := createTestNetwork(t, true, time.Now(), "1")
 
 	cust := &models.Customer{
 		CustomerID:      "C001",
 		Name:            "Test Customer",
+		OLTID:           pon.OLTID,
+		PONID:           pon.ID,
 		ONUID:           "1",
 		ONUSerialNumber: "SN123",
 	}
@@ -63,26 +89,44 @@ func TestCustomerRepository_CreateAndFind(t *testing.T) {
 	assert.Equal(t, cust.ID, foundBySN.ID)
 }
 
-func TestCustomerRepository_FindAll(t *testing.T) {
+func TestCustomerRepository_FindAllOnlyReturnsConnectedOLTCustomers(t *testing.T) {
 	setupTestDB()
 	repo := repositories.NewCustomerRepository()
+	_, connectedPON := createTestNetwork(t, true, time.Now(), "1")
+	_, disconnectedPON := createTestNetwork(t, false, time.Now(), "2")
+	_, unknownPON := createTestNetwork(t, true, time.Time{}, "3")
 
-	repo.Create(&models.Customer{CustomerID: "C1", Name: "Alpha", ONUID: "1"})
-	repo.Create(&models.Customer{CustomerID: "C2", Name: "Beta", ONUID: "2"})
+	repo.Create(&models.Customer{CustomerID: "C1", Name: "Alpha", OLTID: connectedPON.OLTID, PONID: connectedPON.ID, ONUID: "1"})
+	repo.Create(&models.Customer{CustomerID: "C2", Name: "Beta", OLTID: disconnectedPON.OLTID, PONID: disconnectedPON.ID, ONUID: "2"})
+	repo.Create(&models.Customer{CustomerID: "C3", Name: "Gamma", OLTID: unknownPON.OLTID, PONID: unknownPON.ID, ONUID: "3"})
 
 	filter := repositories.CustomerFilter{}
 	customers, total, err := repo.FindAll(10, 0, filter)
-	
+
 	assert.NoError(t, err)
-	assert.Equal(t, int64(2), total)
-	assert.Len(t, customers, 2)
+	assert.Equal(t, int64(1), total)
+	assert.Len(t, customers, 1)
+	assert.Equal(t, "C1", customers[0].CustomerID)
+}
+
+func TestCustomerRepository_FindByIDExcludesDisconnectedOLTCustomers(t *testing.T) {
+	setupTestDB()
+	repo := repositories.NewCustomerRepository()
+	_, disconnectedPON := createTestNetwork(t, false, time.Now(), "2")
+
+	cust := &models.Customer{CustomerID: "C2", Name: "Beta", OLTID: disconnectedPON.OLTID, PONID: disconnectedPON.ID, ONUID: "2"}
+	assert.NoError(t, repo.Create(cust))
+
+	_, err := repo.FindByID(cust.ID)
+	assert.Error(t, err)
 }
 
 func TestCustomerRepository_UpdateAndDelete(t *testing.T) {
 	setupTestDB()
 	repo := repositories.NewCustomerRepository()
+	_, pon := createTestNetwork(t, true, time.Now(), "1")
 
-	cust := &models.Customer{CustomerID: "C1", Name: "Alpha", ONUID: "3"}
+	cust := &models.Customer{CustomerID: "C1", Name: "Alpha", OLTID: pon.OLTID, PONID: pon.ID, ONUID: "3"}
 	repo.Create(cust)
 
 	cust.Name = "Omega"

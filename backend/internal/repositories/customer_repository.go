@@ -1,8 +1,10 @@
 package repositories
 
 import (
-	"broadband-gis/internal/models"
 	"fmt"
+	"time"
+
+	"broadband-gis/internal/models"
 )
 
 type CustomerFilter struct {
@@ -26,6 +28,8 @@ type CustomerRepository interface {
 
 type customerRepository struct{}
 
+const connectedOLTWhere = "olt_devices.is_active = ? AND olt_devices.last_connected_at > ?"
+
 func NewCustomerRepository() CustomerRepository {
 	return &customerRepository{}
 }
@@ -39,6 +43,7 @@ func (r *customerRepository) FindAll(limit, offset int, filter CustomerFilter) (
 		Joins("LEFT JOIN pon_ports ON pon_ports.id = customers.pon_id").
 		Joins("LEFT JOIN olt_devices ON olt_devices.id = customers.olt_id").
 		Joins("LEFT JOIN onu_realtimes ON onu_realtimes.customer_id = customers.customer_id").
+		Where(connectedOLTWhere, true, time.Time{}).
 		Preload("PONPort").Preload("PONPort.OLTDevice")
 
 	if filter.Search != "" {
@@ -52,9 +57,13 @@ func (r *customerRepository) FindAll(limit, offset int, filter CustomerFilter) (
 	if filter.Status != "" {
 		if filter.Status == "OFFLINE" {
 			query = query.Where("(onu_realtimes.status IS NULL OR onu_realtimes.status = ?)", filter.Status)
+		} else if filter.Status == "OLT_DISCONNECT" {
+			query = query.Where("1 = 0")
 		} else {
 			query = query.Where("onu_realtimes.status = ?", filter.Status)
 		}
+	} else {
+		query = query.Where("(onu_realtimes.status IS NULL OR onu_realtimes.status != ?)", "OLT_DISCONNECT")
 	}
 
 	if filter.OLTID != "" {
@@ -76,7 +85,15 @@ func (r *customerRepository) FindAll(limit, offset int, filter CustomerFilter) (
 
 func (r *customerRepository) FindByID(id uint) (*models.Customer, error) {
 	var customer models.Customer
-	err := DB.Preload("PONPort").Preload("PONPort.OLTDevice").First(&customer, id).Error
+	err := DB.Model(&models.Customer{}).
+		Select("customers.*, onu_realtimes.status as status, onu_realtimes.updated_at as last_seen_at").
+		Joins("LEFT JOIN olt_devices ON olt_devices.id = customers.olt_id").
+		Joins("LEFT JOIN onu_realtimes ON onu_realtimes.customer_id = customers.customer_id").
+		Where("customers.id = ?", id).
+		Where(connectedOLTWhere, true, time.Time{}).
+		Where("(onu_realtimes.status IS NULL OR onu_realtimes.status != ?)", "OLT_DISCONNECT").
+		Preload("PONPort").Preload("PONPort.OLTDevice").
+		First(&customer).Error
 	return &customer, err
 }
 
