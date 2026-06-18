@@ -14,7 +14,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://host.docker.internal:8080',
+        target: process.env.VITE_API_TARGET || 'http://host.docker.internal:8080',
         changeOrigin: true,
         ws: true,
       },

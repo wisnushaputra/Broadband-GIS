@@ -22,5 +22,7 @@ type Customer struct {
 
 	// Realtime fields (populated via JOIN)
 	Status          string     `gorm:"->;type:varchar(50)" json:"status"`
+	SignalRx        float64    `gorm:"->;type:double" json:"signal_rx"`
+	SignalTx        float64    `gorm:"->;type:double" json:"signal_tx"`
 	LastSeenAt      *time.Time `gorm:"->" json:"last_seen_at"`
 }

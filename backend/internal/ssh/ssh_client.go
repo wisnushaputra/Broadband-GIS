@@ -124,7 +124,7 @@ func (s *SSHClient) Execute(command string) (string, error) {
 	time.Sleep(100 * time.Millisecond) // Give it time to process
 	fmt.Fprintf(in, "%s\n", command)
 	time.Sleep(200 * time.Millisecond)
-	fmt.Fprintf(in, "exit\n")
+	in.Close() // Close stdin to signal EOF instead of sending "exit"
 
 	// Read all output
 	done := make(chan struct{})
@@ -155,18 +155,7 @@ func (s *SSHClient) Execute(command string) (string, error) {
 
 // IsConnected checks if the SSH connection is still alive
 func (s *SSHClient) IsConnected() bool {
-	if s.client == nil {
-		return false
-	}
-
-	// Send a keepalive-style request to test the connection
-	// For OLTs (network devices), they might reject the request if wantReply=true,
-	// so we set it to false. If the connection is broken, SendRequest will fail to write.
-	_, _, err := s.client.SendRequest("keepalive@openssh.com", false, nil)
-	if err != nil {
-		return false
-	}
-	return true
+	return s.client != nil
 }
 
 // Close closes the SSH connection

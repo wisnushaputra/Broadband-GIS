@@ -35,6 +35,8 @@ func (r *onuRealtimeRepository) Upsert(onu *models.ONURealtime) error {
 
 	// Found — update
 	existing.Status = onu.Status
+	existing.SignalRx = onu.SignalRx
+	existing.SignalTx = onu.SignalTx
 	existing.LastSeenAt = onu.LastSeenAt
 	existing.UpdatedAt = time.Now()
 	return DB.Save(&existing).Error

@@ -68,20 +68,37 @@ const getStatusLabel = (status?: string) => {
 };
 
 const fetchCustomers = async (search: string, status: string, oltId: string): Promise<CustomersResponse> => {
-  const { data } = await api.get('/customers', {
-    params: { search, status, olt_id: oltId, page_size: 1000, page: 1 }
-  });
-  return data;
+  try {
+    const { data } = await api.get('/customers', {
+      params: { search, status, olt_id: oltId, page_size: 1000, page: 1 }
+    });
+    return data;
+  } catch (error) {
+    console.error('[Customers] Failed to fetch customers:', error);
+    throw error;
+  }
 };
 
 const fetchCustomer = async (id: number): Promise<Customer> => {
-  const { data } = await api.get(`/customers/${id}`);
-  return data.data;
+  try {
+    const { data } = await api.get(`/customers/${id}`);
+    return data.data;
+  } catch (error) {
+    console.error('[Customers] Failed to fetch customer detail:', error);
+    throw error;
+  }
 };
 
 const fetchOLTs = async () => {
-  const { data } = await api.get('/olts');
-  return data.data;
+  try {
+    const { data } = await api.get('/olts');
+    console.log('[Customers] Fetched OLTs:', data);
+    // Backend returns { success: true, data: [...] }
+    return Array.isArray(data?.data) ? data.data : [];
+  } catch (error) {
+    console.error('[Customers] Failed to fetch OLTs:', error);
+    return [];
+  }
 };
 
 const CustomersPage = () => {
@@ -90,10 +107,18 @@ const CustomersPage = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [oltFilter, setOltFilter] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  
+
   // Dialog state
   const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+
+  // Log when component mounts
+  useEffect(() => {
+    console.log('[Customers] Component mounted');
+    return () => {
+      console.log('[Customers] Component unmounted');
+    };
+  }, []);
 
 
   // WebSocket Integration
@@ -112,7 +137,7 @@ const CustomersPage = () => {
     return () => clearTimeout(handler);
   }, [searchTerm]);
 
-  const { data: olts } = useQuery({
+  const { data: olts, isLoading: isLoadingOLTs } = useQuery({
     queryKey: ['olts'],
     queryFn: fetchOLTs,
   });
@@ -184,14 +209,21 @@ const CustomersPage = () => {
             <select
               value={oltFilter}
               onChange={(e) => setOltFilter(e.target.value)}
-              className="px-4 py-3 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary min-w-0"
+              className="px-4 py-3 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary min-w-0 disabled:opacity-50"
+              disabled={isLoadingOLTs}
             >
-              <option value="">All OLTs</option>
-              {olts?.map((olt: any) => (
-                <option key={olt.id} value={olt.id}>
-                  {olt.name} ({olt.ip_address})
-                </option>
-              ))}
+              <option value="">
+                {isLoadingOLTs ? 'Loading OLTs...' : 'All OLTs'}
+              </option>
+              {Array.isArray(olts) && olts.length > 0
+                ? olts
+                    .filter((olt: any) => olt && typeof olt === 'object' && olt.id && olt.name)
+                    .map((olt: any) => (
+                      <option key={olt.id} value={olt.id}>
+                        {olt.name} ({olt.ip_address || 'N/A'})
+                      </option>
+                    ))
+                : null}
             </select>
             <select
               value={statusFilter}

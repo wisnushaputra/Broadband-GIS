@@ -7,6 +7,8 @@ type ONURealtime struct {
 	ID         uint      `gorm:"primaryKey;autoIncrement" json:"id"`
 	CustomerID string    `gorm:"type:varchar(100);index;uniqueIndex;not null" json:"customer_id"`
 	Status     string    `gorm:"type:varchar(50);index;not null" json:"status"` // ONLINE, OFFLINE, LOS, DYING_GASP
+	SignalRx   float64   `gorm:"type:double" json:"signal_rx"`
+	SignalTx   float64   `gorm:"type:double" json:"signal_tx"`
 	LastSeenAt time.Time `json:"last_seen_at"`
 	UpdatedAt  time.Time `gorm:"index" json:"updated_at"`
 }

@@ -509,6 +509,7 @@ const PONONUListModal = ({ ponId, ponName, isOpen, onClose }: ONUListModalProps)
                   <TableHead>ONU ID (Customer ID)</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Signals (Rx / Tx)</TableHead>
                   <TableHead>Last Seen</TableHead>
                 </TableRow>
               </TableHeader>
@@ -521,6 +522,15 @@ const PONONUListModal = ({ ponId, ponName, isOpen, onClose }: ONUListModalProps)
                       <Badge variant="outline" className={getStatusColor(c.status)}>
                         {c.status || 'OFFLINE'}
                       </Badge>
+                    </TableCell>
+                    <TableCell className="font-mono text-sm">
+                      {c.signal_rx ? (
+                        <span className={c.signal_rx < -27 ? 'text-red-500 font-medium' : ''}>
+                          {c.signal_rx.toFixed(2)} dBm
+                        </span>
+                      ) : '-'}
+                      <span className="text-muted-foreground mx-1">/</span>
+                      <span>{c.signal_tx ? `${c.signal_tx.toFixed(2)} dBm` : '-'}</span>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">
                       {c.last_seen_at ? new Date(c.last_seen_at).toLocaleString() : '-'}

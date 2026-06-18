@@ -181,13 +181,13 @@ func (s *PollingScheduler) executePollCycle() {
 	for result := range resultCh {
 		if result.Error != nil {
 			log.Printf("[Scheduler] OLT %s poll error: %v", result.OLT.Name, result.Error)
-			
+
 			// Mass update ONUs to OLT_DISCONNECT
 			errEvent := s.eventRepo.LogMassOLTDisconnect(result.OLT.ID)
 			if errEvent != nil {
 				log.Printf("[Scheduler] Failed to log mass disconnect events for OLT %s: %v", result.OLT.Name, errEvent)
 			}
-			
+
 			errUpdate := s.onuRepo.SetAllToOLTDisconnected(result.OLT.ID)
 			if errUpdate != nil {
 				log.Printf("[Scheduler] Failed to mass update ONUs to disconnect for OLT %s: %v", result.OLT.Name, errUpdate)
@@ -195,8 +195,14 @@ func (s *PollingScheduler) executePollCycle() {
 				// Broadcast that things changed
 				ws.Broadcast("customer.status.changed", nil)
 			}
-			
+
 			continue
+		}
+
+		// Decrypt password once per successful OLT poll for FetchONUDetails fallback
+		password, errPass := s.worker.GetPassword(result.OLT)
+		if errPass != nil {
+			log.Printf("[Scheduler] Warning: failed to decrypt password for details fallback for OLT %s: %v", result.OLT.Name, errPass)
 		}
 
 		// Parse raw outputs
@@ -215,7 +221,7 @@ func (s *PollingScheduler) executePollCycle() {
 				if onuStatus.Status == "LOS" || onuStatus.Status == "OFFLINE" {
 					offlineOrLosCount++
 				}
-				events := s.processONUStatus(result.OLT.ID, onuStatus)
+				events := s.processONUStatus(result.OLT, onuStatus, password)
 				totalEvents += events
 			}
 
@@ -238,20 +244,20 @@ func (s *PollingScheduler) executePollCycle() {
 }
 
 // processONUStatus updates the realtime table and generates events if status changed
-func (s *PollingScheduler) processONUStatus(oltID uint, onu parser.ONUStatus) int {
+func (s *PollingScheduler) processONUStatus(olt *models.OLTDevice, onu parser.ONUStatus, password string) int {
 	now := time.Now()
 	eventsGenerated := 0
 
 	// --- AUTO DISCOVERY ---
 	// 1. Ensure PON Port exists
-	pon, err := s.ponRepo.FindOrCreate(oltID, onu.PONName)
+	pon, err := s.ponRepo.FindOrCreate(olt.ID, onu.PONName)
 	if err != nil {
 		log.Printf("[Scheduler] Auto-discovery: Failed to ensure PON port %s: %v", onu.PONName, err)
 		return 0
 	}
-	
+
 	// 2. Ensure Customer exists
-	customer, err := s.customerRepo.FindOrCreateAutoDiscovered(oltID, pon.ID, onu.PONName, onu.ONUID)
+	customer, err := s.customerRepo.FindOrCreateAutoDiscovered(olt.ID, pon.ID, onu.PONName, onu.ONUID)
 	if err != nil {
 		log.Printf("[Scheduler] Auto-discovery: Failed to ensure Customer %s: %v", onu.ONUIndex, err)
 		return 0
@@ -262,11 +268,29 @@ func (s *PollingScheduler) processONUStatus(oltID uint, onu parser.ONUStatus) in
 	// Find existing realtime record
 	existing, err := s.onuRepo.FindByCustomerID(customerKey)
 
+	// Fetch signals fallback if ONLINE and we have password
+	var rx, tx float64
+	if onu.Status == "ONLINE" && password != "" {
+		log.Printf("[Scheduler] Fetching signals for ONLINE ONU %s", onu.ONUIndex)
+		_, _, fetchedRx, fetchedTx, errSig := s.worker.FetchONUDetails(olt, password, onu.ONUIndex)
+		if errSig == nil {
+			rx = fetchedRx
+			tx = fetchedTx
+			log.Printf("[Scheduler] Fetched signals for %s: Rx=%.2f, Tx=%.2f", onu.ONUIndex, rx, tx)
+		} else {
+			log.Printf("[Scheduler] Warning: failed to fetch signals for %s: %v", onu.ONUIndex, errSig)
+		}
+	} else {
+		log.Printf("[Scheduler] Skipping signals for ONU %s: status=%s, hasPassword=%t", onu.ONUIndex, onu.Status, password != "")
+	}
+
 	if err != nil {
 		// New ONU — create realtime record
 		newRecord := &models.ONURealtime{
 			CustomerID: customerKey,
 			Status:     onu.Status,
+			SignalRx:   rx,
+			SignalTx:   tx,
 			LastSeenAt: now,
 			UpdatedAt:  now,
 		}
@@ -291,7 +315,7 @@ func (s *PollingScheduler) processONUStatus(oltID uint, onu parser.ONUStatus) in
 		} else {
 			eventsGenerated++
 			log.Printf("[Event] %s: %s → %s", customerKey, existing.Status, onu.Status)
-			
+
 			// Broadcast real-time events
 			ws.Broadcast("customer.status.changed", map[string]string{
 				"customer_id": customerKey,
@@ -304,6 +328,8 @@ func (s *PollingScheduler) processONUStatus(oltID uint, onu parser.ONUStatus) in
 
 	// Update realtime record
 	existing.Status = onu.Status
+	existing.SignalRx = rx
+	existing.SignalTx = tx
 	existing.LastSeenAt = now
 	existing.UpdatedAt = now
 	if err := s.onuRepo.Upsert(existing); err != nil {

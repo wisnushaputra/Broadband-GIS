@@ -121,7 +121,6 @@ func (w *PollingWorker) PollOLT(olt *models.OLTDevice) PollResult {
 	// Step 4.8: If no PON ports registered, skip command execution
 	if len(oltWithPorts.PONPorts) == 0 {
 		log.Printf("[Worker] OLT %s has no PON ports registered, skipping command execution", olt.Name)
-		// Still return without error — the OLT is reachable
 		return result
 	}
 
@@ -149,4 +148,19 @@ func (w *PollingWorker) PollOLT(olt *models.OLTDevice) PollResult {
 	}
 
 	return result
+}
+
+// FetchONUDetailsWrapper exposes executor.FetchONUDetails to scheduler
+func (w *PollingWorker) FetchONUDetailsWrapper(olt *models.OLTDevice, password string, onuIndex string) (string, string, error) {
+	return w.executor.FetchONUDetails(olt, password, onuIndex)
+}
+
+// FetchONUSignalsWrapper exposes executor.FetchONUSignals to scheduler
+func (w *PollingWorker) FetchONUSignalsWrapper(olt *models.OLTDevice, password string, onuIndex string) (float64, float64, error) {
+	return w.executor.FetchONUSignals(olt, password, onuIndex)
+}
+
+// GetPassword decrypts and returns OLT credentials password
+func (w *PollingWorker) GetPassword(olt *models.OLTDevice) (string, error) {
+	return utils.Decrypt(olt.PasswordEncrypted)
 }

@@ -3,12 +3,13 @@ package ssh
 import (
 	"fmt"
 	"log"
+	"strconv"
 	"strings"
-
+	// "time" // Removed if not needed
 	"broadband-gis/internal/models"
 )
 
-// CommandResult holds the output of a single command execution
+// CommandResult holds the output of a single command execution for a PON port
 type CommandResult struct {
 	PONName string
 	Output  string
@@ -34,7 +35,6 @@ func (e *CommandExecutor) ExecuteOnOLT(olt *models.OLTDevice, password, command 
 
 	output, err := client.Execute(command)
 	if err != nil {
-		// Connection might be stale, remove it so next attempt reconnects
 		log.Printf("[Executor] Command failed on OLT %s, removing stale connection: %v", olt.Name, err)
 		e.pool.Remove(olt.ID)
 		return "", err
@@ -44,7 +44,6 @@ func (e *CommandExecutor) ExecuteOnOLT(olt *models.OLTDevice, password, command 
 }
 
 // ExecutePONCommands runs "show gpon onu state" for each PON port on an OLT
-// Returns a slice of CommandResult for each PON port
 func (e *CommandExecutor) ExecutePONCommands(olt *models.OLTDevice, password string, ponPorts []models.PONPort) []CommandResult {
 	results := make([]CommandResult, 0, len(ponPorts))
 
@@ -60,7 +59,6 @@ func (e *CommandExecutor) ExecutePONCommands(olt *models.OLTDevice, password str
 
 		if err != nil {
 			log.Printf("[Executor] Failed to poll PON %s on OLT %s: %v", pon.PONName, olt.Name, err)
-			// If the connection itself is broken, stop polling this OLT
 			break
 		}
 	}
@@ -71,15 +69,13 @@ func (e *CommandExecutor) ExecutePONCommands(olt *models.OLTDevice, password str
 // DiscoverPONPorts runs "show card" to auto-discover all GPON/EPON ports on the OLT
 func (e *CommandExecutor) DiscoverPONPorts(olt *models.OLTDevice, password string) ([]string, error) {
 	if olt.Vendor != "ZTE_C320" {
-		return nil, nil // Only ZTE C320 supported for auto-discovery
+		return nil, nil
 	}
 
 	output, err := e.ExecuteOnOLT(olt, password, "show card")
 	if err != nil {
 		return nil, fmt.Errorf("failed to run show card: %w", err)
 	}
-	
-	log.Printf("[Executor] OLT %s show card output:\n%s", olt.Name, output)
 
 	var discoveredPorts []string
 	lines := strings.Split(output, "\n")
@@ -87,9 +83,6 @@ func (e *CommandExecutor) DiscoverPONPorts(olt *models.OLTDevice, password strin
 		line = strings.TrimSpace(line)
 		fields := strings.Fields(line)
 
-		// Expected format (at least 9 fields):
-		// Rack Shelf Slot CfgType RealType Port HardVer SoftVer Status
-		// 1    1     1    GTGO    GTGOG    8    V1.0.0  V2.1.0  INSERVICE
 		if len(fields) >= 9 && fields[8] == "INSERVICE" {
 			cfgType := fields[3]
 			if strings.HasPrefix(cfgType, "GTG") || strings.HasPrefix(cfgType, "ETG") {
@@ -128,8 +121,8 @@ func (e *CommandExecutor) FetchONUDetails(olt *models.OLTDevice, password string
 
 			lowerKey := strings.ToLower(key)
 
-			if key == "Name" || key == "Description" {
-				if name == "" || key == "Name" {
+			if lowerKey == "name" || lowerKey == "description" {
+				if name == "" || lowerKey == "name" {
 					name = val
 				}
 			} else if lowerKey == "sn" || lowerKey == "serial number" || lowerKey == "serial_number" {
@@ -138,4 +131,31 @@ func (e *CommandExecutor) FetchONUDetails(olt *models.OLTDevice, password string
 		}
 	}
 	return name, sn, nil
+}
+
+// FetchONUSignals runs "show pon power attenuation gpon-onu_X/X/X:Y" to fetch Rx and Tx optical power
+func (e *CommandExecutor) FetchONUSignals(olt *models.OLTDevice, password string, onuIndex string) (float64, float64, error) {
+	command := fmt.Sprintf("show pon power attenuation gpon-onu_%s", onuIndex)
+	output, err := e.ExecuteOnOLT(olt, password, command)
+	if err != nil {
+		return 0, 0, err
+	}
+
+	var rx, tx float64
+	lines := strings.Split(output, "\n")
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if strings.Contains(line, "up") && strings.Contains(line, "Tx:") {
+			idx := strings.Index(line, "Tx:")
+			if idx != -1 {
+				fmt.Sscanf(line[idx+3:], "%f", &tx)
+			}
+		} else if strings.Contains(line, "down") && strings.Contains(line, "Rx:") {
+			idx := strings.Index(line, "Rx:")
+			if idx != -1 {
+				fmt.Sscanf(line[idx+3:], "%f", &rx)
+			}
+		}
+	}
+	return rx, tx, nil
 }

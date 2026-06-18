@@ -38,13 +38,19 @@ func (r *customerRepository) FindAll(limit, offset int, filter CustomerFilter) (
 	var customers []models.Customer
 	var total int64
 
+	// Base query with connected OLT filter
 	query := DB.Model(&models.Customer{}).
-		Select("customers.*, onu_realtimes.status as status, onu_realtimes.updated_at as last_seen_at").
+		Select("customers.*, onu_realtimes.status as status, onu_realtimes.updated_at as last_seen_at, onu_realtimes.signal_rx as signal_rx, onu_realtimes.signal_tx as signal_tx").
+		Joins("INNER JOIN olt_devices ON olt_devices.id = customers.olt_id").
 		Joins("LEFT JOIN pon_ports ON pon_ports.id = customers.pon_id").
-		Joins("LEFT JOIN olt_devices ON olt_devices.id = customers.olt_id").
 		Joins("LEFT JOIN onu_realtimes ON onu_realtimes.customer_id = customers.customer_id").
-		Where(connectedOLTWhere, true, time.Time{}).
-		Preload("PONPort").Preload("PONPort.OLTDevice")
+		Where("1 = 1").
+		Preload("PONPort").
+		Preload("PONPort.OLTDevice")
+
+	// Apply connected OLT filter with explicit values
+	query = query.Where("olt_devices.is_active = ?", true).
+		Where("olt_devices.last_connected_at > ?", time.Time{})
 
 	if filter.Search != "" {
 		searchTerm := "%" + filter.Search + "%"
@@ -86,7 +92,7 @@ func (r *customerRepository) FindAll(limit, offset int, filter CustomerFilter) (
 func (r *customerRepository) FindByID(id uint) (*models.Customer, error) {
 	var customer models.Customer
 	err := DB.Model(&models.Customer{}).
-		Select("customers.*, onu_realtimes.status as status, onu_realtimes.updated_at as last_seen_at").
+		Select("customers.*, onu_realtimes.status as status, onu_realtimes.updated_at as last_seen_at, onu_realtimes.signal_rx as signal_rx, onu_realtimes.signal_tx as signal_tx").
 		Joins("LEFT JOIN olt_devices ON olt_devices.id = customers.olt_id").
 		Joins("LEFT JOIN onu_realtimes ON onu_realtimes.customer_id = customers.customer_id").
 		Where("customers.id = ?", id).
